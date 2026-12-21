@@ -34,8 +34,7 @@ jobs:
           npm ci
           npm run build
 
-
-            docker:
+  docker:
     needs: [backend, frontend]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
