@@ -51,6 +51,9 @@ RUN composer install \
 # Copier le projet
 COPY . .
 
+# Supprimer le cache de la machine locale (contient des packages dev)
+RUN rm -f bootstrap/cache/*.php
+
 # Permissions Laravel
 RUN mkdir -p storage/framework/cache \
     storage/framework/sessions \
