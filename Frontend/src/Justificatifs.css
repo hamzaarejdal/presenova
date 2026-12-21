@@ -1,0 +1,260 @@
+
+.justificatifs-page {
+  padding: 30px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* En-tête */
+
+.justificatifs-header h1 {
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.justificatifs-header p {
+  color: #64748b;
+}
+
+/* Statistiques */
+
+.justificatifs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.just-stat {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  border-left: 4px solid #2563eb;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.just-stat h2 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.just-stat p {
+  color: #64748b;
+  margin: 0;
+}
+
+.attente {
+  border-left-color: #f59e0b;
+}
+
+.attente h2 {
+  color: #d97706;
+}
+
+.accepte {
+  border-left-color: #16a34a;
+}
+
+.accepte h2 {
+  color: #16a34a;
+}
+
+.refuse {
+  border-left-color: #dc2626;
+}
+
+.refuse h2 {
+  color: #dc2626;
+}
+
+/* Formulaire */
+
+.ajout-justificatif {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.ajout-justificatif h2 {
+  color: #1e293b;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.ajout-justificatif form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.ajout-justificatif input {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-ajouter-just {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Recherche */
+
+.justificatifs-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.justificatifs-filtres input,
+.justificatifs-filtres select {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: white;
+  outline: none;
+}
+
+/* Tableau */
+
+.justificatifs-table {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.justificatifs-table h2 {
+  color: #1e293b;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.justificatifs-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.justificatifs-table th,
+.justificatifs-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.justificatifs-table th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.nom-fichier {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Statuts */
+
+.just-statut {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.just-attente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.just-accepte {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.just-refuse {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Boutons */
+
+.btn-pdf,
+.btn-accepter,
+.btn-refuser,
+.btn-supprimer-just {
+  border: none;
+  padding: 8px 10px;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.btn-pdf {
+  background: #2563eb;
+}
+
+.btn-accepter {
+  background: #16a34a;
+}
+
+.btn-refuser {
+  background: #dc2626;
+}
+
+.btn-supprimer-just {
+  background: #64748b;
+}
+
+.just-resultat {
+  color: #64748b;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .justificatifs-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .justificatifs-page {
+    padding: 15px;
+  }
+
+  .justificatifs-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ajout-justificatif form {
+    grid-template-columns: 1fr;
+  }
+
+  .justificatifs-filtres {
+    flex-direction: column;
+  }
+
+  .justificatifs-filtres input,
+  .justificatifs-filtres select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+

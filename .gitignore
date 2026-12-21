@@ -1,0 +1,4 @@
+.env
+Backend/vendor/
+Backend/storage/logs/*
+Frontend/node_modules/

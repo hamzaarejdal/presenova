@@ -1,0 +1,225 @@
+
+.presences-page {
+  padding: 30px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* En-tête */
+
+.presences-header h1 {
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.presences-header p {
+  color: #64748b;
+}
+
+/* Statistiques */
+
+.presences-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #00000010;
+  border-left: 4px solid #2563eb;
+}
+
+.stat-card h2 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.stat-card p {
+  color: #64748b;
+  margin: 0;
+}
+
+.presence {
+  border-left-color: #16a34a;
+}
+
+.presence h2 {
+  color: #16a34a;
+}
+
+.absence {
+  border-left-color: #dc2626;
+}
+
+.absence h2 {
+  color: #dc2626;
+}
+
+.justifie {
+  border-left-color: #0d9488;
+}
+
+.justifie h2 {
+  color: #0d9488;
+}
+
+.total {
+  border-left-color: #2563eb;
+}
+
+.total h2 {
+  color: #2563eb;
+}
+
+/* Recherche et filtres */
+
+.presences-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.presences-filtres input,
+.presences-filtres select {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: white;
+  outline: none;
+}
+
+.btn-reset {
+  background: #64748b;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Tableau */
+
+.presences-table {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.presences-table h2 {
+  color: #1e293b;
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.presences-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.presences-table th,
+.presences-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.presences-table th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* Statuts */
+
+.statut {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.statut-present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statut-absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.statut-justifie {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+/* Boutons */
+
+.btn-justifier,
+.btn-present,
+.btn-annuler {
+  border: none;
+  padding: 8px 10px;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.btn-justifier {
+  background: #0d9488;
+}
+
+.btn-present {
+  background: #2563eb;
+}
+
+.btn-annuler {
+  background: #dc2626;
+}
+
+.aucune-action {
+  color: #94a3b8;
+}
+
+.resultat-count {
+  color: #64748b;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .presences-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .presences-page {
+    padding: 15px;
+  }
+
+  .presences-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .presences-filtres {
+    flex-direction: column;
+  }
+
+  .presences-filtres input,
+  .presences-filtres select,
+  .btn-reset {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
