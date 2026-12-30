@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: presenova-frontend:local
+          image: presenova-frontend:v3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80

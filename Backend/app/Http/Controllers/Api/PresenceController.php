@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Mail;
 class PresenceController extends Controller
 {
     private const DELAI = 10;            // minutes
-    private const PERIODE = 30;          // secondes de validité d'un QR Code
     private const MANUELLE = '00:00:00'; // séance créée par saisie manuelle
     private const LABELS = ['present' => 'Présent', 'absent' => 'Absent', 'retard' => 'Retard'];
 
@@ -202,37 +201,60 @@ class PresenceController extends Controller
         }
     }
 
-    // QR Code du stagiaire connecté, renouvelé toutes les 30 secondes
+    // QR Code permanent du stagiaire connecté
     public function qr(Request $request)
     {
         $id = DB::table('stagiaires')->where('utilisateur_id', $request->user()->id)->value('id');
         abort_if(! $id, 404, 'Aucun stagiaire lié à ce compte.');
-        $tranche = intdiv(time(), self::PERIODE);
 
-        return response()->json([
-            'token' => "PRESENOVA:T:$id:$tranche:".$this->signer($id, $tranche),
-            'expire' => self::PERIODE - (time() % self::PERIODE),
-        ]);
+        return response()->json(['token' => $this->jeton($id)]);
     }
 
-    private function signer(int $id, int $tranche): string
+    // Filières, groupes et badges (administrateur et responsable)
+    public function badges(Request $request)
+    {
+        abort_unless(in_array($request->user()->role, ['administrateur', 'responsable']), 403, 'Accès refusé.');
+
+        $stagiaires = DB::table('stagiaires as s')
+            ->leftJoin('utilisateurs as u', 'u.id', '=', 's.utilisateur_id')
+            ->orderBy('s.nom')->orderBy('s.prenom')
+            ->get(['s.id', 's.nom', 's.prenom', 's.cin', 's.groupe_id', 'u.email'])
+            ->map(function ($s) {
+                $s->qr = $this->jeton($s->id);
+
+                return $s;
+            })
+            ->groupBy('groupe_id');
+
+        $groupes = DB::table('groupes')->orderBy('nom_groupe')->get()->groupBy('filiere_id');
+
+        $filieres = DB::table('filieres')->orderBy('nom_filiere')->get()->map(fn ($f) => [
+            'id' => $f->id,
+            'nom' => $f->nom_filiere,
+            'groupes' => $groupes->get($f->id, collect())->map(fn ($g) => [
+                'id' => $g->id,
+                'nom' => $g->nom_groupe,
+                'stagiaires' => $stagiaires->get($g->id, collect())->values(),
+            ])->values(),
+        ]);
+
+        return response()->json(['success' => true, 'data' => $filieres]);
+    }
+
+    private function jeton(int $id): string
     {
         abort_if(! config('app.key'), 500, 'APP_KEY manquante.');
 
-        return substr(hash_hmac('sha256', "$id|$tranche", config('app.key')), 0, 20);
+        return "PRESENOVA:S:$id:".substr(hash_hmac('sha256', "badge|$id", config('app.key')), 0, 20);
     }
 
     private function lireJeton(string $jeton): int
     {
         $p = explode(':', $jeton);
-        abort_unless(count($p) === 5 && $p[0] === 'PRESENOVA' && $p[1] === 'T', 422, 'QR Code non valide.');
-        [, , $id, $tranche, $signature] = $p;
-        abort_unless(hash_equals($this->signer((int) $id, (int) $tranche), $signature), 422, 'QR Code falsifié.');
-        // tranche actuelle ou précédente (le temps de scanner)
-        $age = intdiv(time(), self::PERIODE) - (int) $tranche;
-        abort_unless($age === 0 || $age === 1, 422, 'QR Code expiré.');
+        abort_unless(count($p) === 4 && $p[0] === 'PRESENOVA' && $p[1] === 'S' && ctype_digit($p[2]), 422, 'QR Code non valide.');
+        abort_unless(hash_equals($this->jeton((int) $p[2]), $jeton), 422, 'QR Code falsifié.');
 
-        return (int) $id;
+        return (int) $p[2];
     }
 
     // Un seul e-mail par stagiaire quand il atteint le seuil

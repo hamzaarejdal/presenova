@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import BadgesPage from "./Badges.jsx";
 import { Html5Qrcode } from "html5-qrcode";
 import {
   Users, QrCode, ClipboardCheck, FileCheck2, ChartNoAxesCombined,
   Bell, LogOut, Menu, Search, Plus, Download, Eye, Pencil, Trash2, X,
   CalendarDays, CheckCircle2, AlertTriangle, Upload, Camera, ShieldCheck,
-  ChevronRight, Mail, LockKeyhole, Filter, FileText, CircleHelp
+  ChevronRight, Mail, LockKeyhole, Filter, FileText, CircleHelp, IdCard
 } from "lucide-react";
 
 const initialTrainees = [
@@ -21,14 +22,15 @@ const initialTrainees = [
 const nav = [
   ["qr", "QR Code", QrCode],
   ["trainees", "Stagiaires", Users],
+  ["badges", "Badges", IdCard],
   ["attendance", "Présence", ClipboardCheck],
   ["proofs", "Justificatifs", FileCheck2],
   ["stats", "Statistiques", ChartNoAxesCombined],
   ["notifications", "Notifications", Bell]
 ];
 const rolePermissions = {
-  administrateur: ["qr", "trainees", "attendance", "proofs", "stats", "notifications"],
-  responsable: ["trainees", "attendance", "proofs", "stats", "notifications"],
+  administrateur: ["qr", "trainees", "badges", "attendance", "proofs", "stats", "notifications"],
+  responsable: ["trainees", "badges", "attendance", "proofs", "stats", "notifications"],
   formateur: ["qr", "attendance", "notifications"],
   stagiaire: ["qr", "proofs", "notifications"]
 };
@@ -247,6 +249,7 @@ export default function App() {
       <div className="page-wrap">
         {allowedPages.includes("qr") && page === "qr" && <QRPage api={api} role={role} userEmail={currentUser?.email} trainees={trainees} session={session} onStart={startSession} onScan={scan} />}
         {allowedPages.includes("trainees") && page === "trainees" && <TraineesPage trainees={trainees} api={api} reload={loadTrainees} onSelect={setSelected} notify={setToast}/>}
+        {allowedPages.includes("badges") && page === "badges" && <BadgesPage api={api}/>}
         {allowedPages.includes("attendance") && page === "attendance" && <AttendancePage trainees={trainees} attendance={attendance} savePresences={savePresences} notify={setToast}/>}
         {allowedPages.includes("proofs") && page === "proofs" && <ProofsPage role={role} userEmail={currentUser?.email} trainees={trainees} attendance={attendance} proofs={proofs} uploadProof={uploadProof} decideProof={decideProof} openProof={openProof} notify={setToast}/>}
         {allowedPages.includes("stats") && page === "stats" && <StatsPage trainees={traineesStats} attendance={attendance}/>}
@@ -308,7 +311,7 @@ function QRPage({ api, role, userEmail, trainees, session, onStart, onScan }) {
   const canScan = role !== "stagiaire";
   const canShowQr = role === "stagiaire";
   const [qrError, setQrError] = useState("");
-  // Jeton signé par le serveur, rafraîchi en continu
+  // Jeton permanent signé par le serveur
   useEffect(() => {
     if (!canShowQr) return;
     let active = true;
@@ -320,8 +323,7 @@ function QRPage({ api, role, userEmail, trainees, session, onStart, onScan }) {
       } catch (e) { if (active) { setQr(""); setQrError(e.message); } }
     };
     load();
-    const timer = setInterval(load, 5000);
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; };
   }, [canShowQr]);
   const stopScanner = () => {
     if (scannerInstance.current?.isScanning) scannerInstance.current.stop().catch(() => {});
@@ -334,14 +336,14 @@ function QRPage({ api, role, userEmail, trainees, session, onStart, onScan }) {
       await scannerInstance.current.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, (decoded) => {
         if (decoded === lastScan.current) return;
         lastScan.current = decoded;
-        if (!decoded.startsWith("PRESENOVA:T:")) { setScanMessage("QR Code non valide ou ancien."); return; }
+        if (!decoded.startsWith("PRESENOVA:S:")) { setScanMessage("QR Code non valide."); return; }
         onScanRef.current(decoded, true); setScanMessage("Code lu.");
       }, () => {});
       lastScan.current = "";
       onStart(group);
     } catch { setScanMessage("Impossible d'ouvrir la caméra. Vérifiez l'autorisation ou utilisez la saisie manuelle."); }
   };
-  return <><PageHeading title="Présence par QR Code" subtitle="Chaque stagiaire possède un QR Code personnel pour valider rapidement sa présence."/><div className="two-col qr-layout" style={canScan && canShowQr ? undefined : { display: "block", maxWidth: 640, margin: "0 auto" }}>{canShowQr && <section className="panel qr-generate"><div className="panel-heading"><div><h3>Mon QR Code</h3><p className="muted">Présentez-le au formateur. Il change toutes les 30 secondes.</p></div><span className="soft-badge"><QrCode size={14}/> QR dynamique</span></div>{trainee && <div className="qr-person"><div className="qr-image">{qr && <img src={qr} alt="Mon QR Code"/>}</div><h3>{trainee.prenom} {trainee.nom}</h3><p className="muted">{trainee.cin} · {trainee.groupe}</p></div>}{qrError && <p className="error-text">{qrError}</p>}</section>}{canScan && <section className="panel"><div className="panel-heading"><div><h3>Scanner un QR Code</h3><p className="muted">Utilisez la caméra de votre appareil.</p></div><div className="quick-icon"><Camera size={19}/></div></div><label className="form-label">Groupe de la séance</label><select className="input" value={running ? session.group : group} disabled={running} onChange={e => setGroup(e.target.value)}>{groups.map(g => <option key={g}>{g}</option>)}</select>{running && <p className="helper-text">Temps restant : {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>}{session && session.closed && session.date === today && <p className="helper-text">Séance {session.group} clôturée.</p>}<div id="qr-reader" className="qr-reader"><div className="camera-placeholder"><Camera size={30}/><b>Zone de lecture</b><span>La caméra s'affichera ici après activation.</span></div></div><div className="button-row"><button className="primary-button" onClick={startScanner}><Camera size={17}/> Activer la caméra</button><button className="secondary-button" onClick={stopScanner}>Arrêter</button></div>{scanMessage && <p className="helper-text">{scanMessage}</p>}<div className="manual-scan"><label className="form-label">Ou saisir l'identifiant / CIN</label><ManualScan onScan={onScan}/></div></section>}</div></>;
+  return <><PageHeading title="Présence par QR Code" subtitle="Chaque stagiaire possède un QR Code personnel pour valider rapidement sa présence."/><div className="two-col qr-layout" style={canScan && canShowQr ? undefined : { display: "block", maxWidth: 640, margin: "0 auto" }}>{canShowQr && <section className="panel qr-generate"><div className="panel-heading"><div><h3>Mon QR Code</h3><p className="muted">Présentez-le au formateur. Il est personnel et permanent.</p></div><span className="soft-badge"><QrCode size={14}/> QR permanent</span></div>{trainee && <div className="qr-person"><div className="qr-image">{qr && <img src={qr} alt="Mon QR Code"/>}</div><h3>{trainee.prenom} {trainee.nom}</h3><p className="muted">{trainee.cin} · {trainee.groupe}</p></div>}{qrError && <p className="error-text">{qrError}</p>}</section>}{canScan && <section className="panel"><div className="panel-heading"><div><h3>Scanner un QR Code</h3><p className="muted">Utilisez la caméra de votre appareil.</p></div><div className="quick-icon"><Camera size={19}/></div></div><label className="form-label">Groupe de la séance</label><select className="input" value={running ? session.group : group} disabled={running} onChange={e => setGroup(e.target.value)}>{groups.map(g => <option key={g}>{g}</option>)}</select>{running && <p className="helper-text">Temps restant : {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>}{session && session.closed && session.date === today && <p className="helper-text">Séance {session.group} clôturée.</p>}<div id="qr-reader" className="qr-reader"><div className="camera-placeholder"><Camera size={30}/><b>Zone de lecture</b><span>La caméra s'affichera ici après activation.</span></div></div><div className="button-row"><button className="primary-button" onClick={startScanner}><Camera size={17}/> Activer la caméra</button><button className="secondary-button" onClick={stopScanner}>Arrêter</button></div>{scanMessage && <p className="helper-text">{scanMessage}</p>}<div className="manual-scan"><label className="form-label">Ou saisir l'identifiant / CIN</label><ManualScan onScan={onScan}/></div></section>}</div></>;
 }
 function ManualScan({ onScan }) { const [value, setValue] = useState(""); return <div className="inline-form"><input className="input" value={value} onChange={e => setValue(e.target.value)} placeholder="Ex. 1 ou AB123456"/><button className="primary-button" onClick={() => { if (value.trim()) onScan(value.trim()); setValue(""); }}>Valider</button></div>; }
 

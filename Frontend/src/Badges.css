@@ -1,0 +1,25 @@
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.group-tile { display: grid; gap: 6px; text-align: left; padding: 18px; border: 1px solid #dfe5ed; border-top: 4px solid #1F4E8C; border-radius: 10px; background: #fff; color: #5b6778; font-size: 12px; }
+.group-tile:hover { border-color: #1E88E5; }
+.group-tile-name { font: 800 20px Manrope, sans-serif; color: #1F4E8C; }
+
+/* Badge au format carte nationale : 85,6 x 54 mm */
+.badge-sheet { display: grid; grid-template-columns: repeat(auto-fill, 85.6mm); gap: 3mm; justify-content: center; overflow-x: auto; }
+.badge-card { width: 85.6mm; height: 54mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #1d2939; border: 0.3mm solid #9aa8b8; border-radius: 3mm; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.badge-head { display: flex; justify-content: space-between; align-items: center; padding: 2.2mm 3.5mm; background: #1F4E8C; color: #fff; font-size: 8pt; }
+.badge-head span:first-child { font: 800 11pt Manrope, sans-serif; }
+.badge-body { flex: 1; display: flex; align-items: center; gap: 2mm; padding: 2mm 3mm 2mm 3.5mm; min-height: 0; }
+.badge-infos { flex: 1; min-width: 0; }
+.badge-name { font: 800 10.5pt/1.2 Manrope, sans-serif; margin-bottom: 2mm; overflow-wrap: anywhere; }
+.badge-infos dl { display: grid; grid-template-columns: auto 1fr; gap: 0.8mm 2mm; margin: 0; font-size: 7pt; line-height: 1.2; }
+.badge-infos dt { color: #6b7788; }
+.badge-infos dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.badge-qr { width: 31mm; height: 31mm; flex-shrink: 0; }
+
+@media print {
+  @page { size: A4; margin: 8mm; }
+  .badges-screen-only { display: none !important; }
+  .app-shell, .main-area, .page-wrap { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; max-width: none !important; }
+  :root[data-theme] body, :root[data-theme] .app-shell, :root[data-theme] .main-area, :root[data-theme] .page-wrap { background: #fff !important; }
+  .badge-sheet { grid-template-columns: repeat(2, 85.6mm); gap: 2mm 4mm; overflow: visible; }
+}

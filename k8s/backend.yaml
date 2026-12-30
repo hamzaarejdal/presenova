@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: presenova-backend:v2
+          image: presenova-backend:v3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80

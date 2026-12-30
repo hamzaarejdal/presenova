@@ -38,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/password', [CompteController::class, 'motDePasse']);
 
     Route::get('/qr', [PresenceController::class, 'qr']);
+    Route::get('/badges', [PresenceController::class, 'badges']);
     Route::post('/pointage', [PresenceController::class, 'pointer']);
 
 });
